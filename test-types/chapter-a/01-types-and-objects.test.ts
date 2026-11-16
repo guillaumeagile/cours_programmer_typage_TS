@@ -16,6 +16,7 @@ type Product = {
   name: string;
   price: number;
   description?: string; // optional
+
 };
 
 describe('A1. Types, inference and object types', () => {
@@ -73,15 +74,22 @@ describe('A1. Types, inference and object types', () => {
     it('requires every non-optional property, and refuses unknown ones', () => {
       const laptop: Product = { id: 'PROD-1', name: 'Laptop', price: 999 };
 
+      var laptop2 = { id: 'PROD-2', name: 'SEES' , price: 999 };
+
+      laptop2 = laptop;
+
       // @ts-expect-error — `price` is missing
       const broken: Product = { id: 'PROD-2', name: 'Mouse' };
 
-      // @ts-expect-error — `colour` is not part of Product (typo protection!)
-      const typo: Product = { id: 'PROD-3', name: 'Pen', price: 2, colour: 'blue' };
+
+      // @ts-expect-error — `colour` is not part of Product
+      const typo: Product = { id: 'PROD-3', name: 'Pen', price: 2, color: 'blue' };
 
       expect(laptop.name).toBe('Laptop');
       expect(broken.price).toBeUndefined();
       expect(typo.price).toBe(2);
+      // @ts-expect-error
+      expect(typo.color).toBe('blue');
     });
 
     it('an optional property may be undefined: you must handle that case', () => {
@@ -98,17 +106,19 @@ describe('A1. Types, inference and object types', () => {
 
       laptop.price = 899; // ✓
 
-      // @ts-expect-error — `id` is readonly
-      laptop.id = 'PROD-999';
+      //// @ts-expect-error — `id` is readonly
+      // laptop.id = 'PROD-999';
 
-      expect(laptop.price).toBe(899);
+      expect(laptop.id).toBe('PROD-1');
     });
+
 
     it('`type` and `interface` both work; only `type` can name a union', () => {
 
       interface HasName {
         name: string;
-      }/*
+      }
+      /*
        type HasName = {
         name: string;
       }*/
@@ -120,9 +130,9 @@ describe('A1. Types, inference and object types', () => {
 
       type OrderStatus = 'pending' | 'shipped' | 'delivered';
       let status: OrderStatus = 'pending';
-      // @ts-expect-error — not one of the allowed values
-      status = 'lost';
-      expect(status).toBe('lost');
+      //// @ts-expect-error — not one of the allowed values
+      status = 'pending';
+      expect(status).toBe('pending');
 
 
       interface HasId {
@@ -130,14 +140,17 @@ describe('A1. Types, inference and object types', () => {
       }
 
       // 'union' sur 2 interfaces
-      let customer: HasName | HasId = { name: 'Bond', id: "007" }
-      // @ts-expect-error
-      expect(customer.name).toBe('Bond');
-      // @ts-expect-error
+      type Union = HasName | HasId
+
+      let customer: Union = {   id: "007" }
+      let customer0: Union = { name: 'Bond' }
+      //// @ts-expect-error
+      expect(customer0.name).toBe('Bond');
+      //// @ts-expect-error
       expect(customer.id).toBe('007');
 
       //attention à la confusion entre les valeurs et les types
-      let client : HasName | HasId
+      let client : Union
       type TypeDeClient = HasName | HasId   // mais en pratiqe on n'écrit jamais TypeDeT , on écrit juste T, et T est un type
       const client1 :  TypeDeClient = { name: 'Bond'  }
       expect(client1.name).toBe('Bond');

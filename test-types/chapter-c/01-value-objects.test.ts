@@ -28,12 +28,15 @@ describe('C1. Domain types and value objects', () => {
 
   describe('2. Branded types: a name for the compiler, a plain string at runtime', () => {
     // The "brand" is a fake property that only exists for the compiler.
-    type UserId = string & { readonly __brand: 'UserId' };
+    type UserId = number & { readonly __brand: 'UserId' };
     type Email = string & { readonly __brand: 'Email' };
+    type Message = string & { readonly __brand: 'Message' };
 
     // The only way to obtain a branded value is through these functions ("smart constructors"):
     // the right place to validate.
-    const userId = (value: string): UserId => value as UserId;
+    // Unsafe on purpose: parses the string as a number, no validation.
+    const userId = (value: string): UserId => Number(value) as UserId;
+
     const email = (value: string): Email => {
       if (!value.includes('@')) throw new Error(`Invalid email: ${value}`);
       return value as Email;
@@ -44,23 +47,27 @@ describe('C1. Domain types and value objects', () => {
     }
 
     it('accepts correctly built values', () => {
-      expect(createUser(userId('USER-123'), email('alice@example.com')).id).toBe('USER-123');
+      expect(createUser(userId('123'), email('alice@example.com')).id).toBe(123);
+
+      let x = (userId('AAA'));
     });
 
     it('refuses swapped arguments and raw strings', () => {
       // @ts-expect-error — an Email is not a UserId
-      createUser(email('alice@example.com'), userId('USER-123'));
+      createUser(email('alice@example.com'), userId('123'));
 
-      // @ts-expect-error — a raw string has no brand
-      createUser('USER-123', email('alice@example.com'));
+      // @ts-expect-error — a raw number has no brand
+      createUser(123, email('alice@example.com'));
     });
 
     it('validates once, at the boundary', () => {
       expect(() => email('not an email')).toThrow('Invalid email');
     });
 
-    it('is still a string at runtime', () => {
-      expect(typeof userId('USER-123')).toBe('string');
+    it('is still a number at runtime', () => {
+      expect(typeof userId('AA')).toBe('number');
+      var uid =  userId('AA');
+      expect(uid).toBe(NaN);
     });
   });
 

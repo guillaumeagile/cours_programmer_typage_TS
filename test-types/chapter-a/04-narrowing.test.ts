@@ -11,7 +11,7 @@
  *          😱 = trap, 🫵 = exercise.
  */
 
-export {}; // fichier-module : `Order` ne fuit pas dans la portée globale
+export {}; // fichier-module : la déclaration de `Order` ne se répand pas dans la portée globale
 
 class Order {
   constructor(readonly id: string) {}
@@ -37,7 +37,7 @@ describe('A4. Narrowing', () => {
       if (typeof price === 'number') {
         return price.toFixed(2); // here TypeScript knows: number
       }
-      return price; // and here: string
+      return price + "okkkk"; // and here: string
     }
 
     it('without narrowing, the string case crashes', () => {
@@ -67,11 +67,15 @@ describe('A4. Narrowing', () => {
   describe('3. `in` for plain objects', () => {
     type CardPayment = { cardNumber: string };
     type CashPayment = { amountGiven: number };
+    type BankTransferPayment = {  IBAN: string };
 
-    function describePayment(payment: CardPayment | CashPayment): string {
+    function describePayment(payment: CardPayment | CashPayment | BankTransferPayment): string {
       if ('cardNumber' in payment) {
         return `Card ending ${payment.cardNumber.slice(-4)}`;
       }
+      if ( 'IBAN' in payment )
+        return `IBAN ending ${payment.IBAN}`;
+
       return `Cash: ${payment.amountGiven} €`;
     }
 

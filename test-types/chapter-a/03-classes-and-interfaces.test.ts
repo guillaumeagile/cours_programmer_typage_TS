@@ -79,7 +79,7 @@ Les types de fonction ((x: number) => boolean) sont une catégorie parmi d'autre
       laptop.id = 'PROD-2';
 
       // @ts-expect-error — `price` est private
-      laptop.price = 0;
+       var prix = laptop.price;
 
       expect(laptop.label()).toBe('Laptop (0 €)'); // 😱 …mais seulement pour le compilateur : l'affectation a bien été exécutée
     });
@@ -103,6 +103,7 @@ Les types de fonction ((x: number) => boolean) sont une catégorie parmi d'autre
 
   describe('2. Interfaces: contracts that vanish at runtime', () => {
     interface Notifier {
+      readonly IdNotifier?: string;
       send(to: string, message: string): boolean;
     }
 
@@ -112,6 +113,7 @@ Les types de fonction ((x: number) => boolean) sont une catégorie parmi d'autre
 
     // une interface peut étendre une ou plusieurs autres interfaces
     interface AuditedNotifier extends Notifier, Auditable {}
+    type AuditedNotifier2 = Notifier & Auditable
 
     // une classe peut implémenter plusieurs interfaces
     class EmailNotifier implements Notifier, Auditable {
@@ -124,6 +126,9 @@ Les types de fonction ((x: number) => boolean) sont une catégorie parmi d'autre
 
     it('`implements` makes the compiler check the class against the contract', () => {
       const notifier: AuditedNotifier = new EmailNotifier();
+
+      var notifier2: AuditedNotifier2 = new EmailNotifier();
+
       notifier.send('alice@example.com', 'Your order has shipped');
 
       expect(notifier.history).toEqual(['alice@example.com: Your order has shipped']);
@@ -131,9 +136,18 @@ Les types de fonction ((x: number) => boolean) sont une catégorie parmi d'autre
 
     it('refuses a class that does not fulfil the contract', () => {
       // @ts-expect-error — `send` est manquant
-      class BrokenNotifier implements Notifier {}
+      class BrokenNotifier implements Notifier {
+       // IdNotifier : string ;
+       // send: () => true ;
+      }
 
-      expect(new BrokenNotifier()).toBeDefined();
+      var noti = new BrokenNotifier();
+      expect(noti).toBeDefined();
+      //// @ts-expect-error
+      //noti.send("@moi", "coucou");
+
+      //// @ts-expect-error
+     //  expect( noti.IdNotifier).toBeDefined()
     });
 
     it('😱 no class is needed: any object of the right shape is a Notifier (structural, see A2)', () => {
